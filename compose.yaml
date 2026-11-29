@@ -1,0 +1,129 @@
+# ============================================================
+# Civic Voice - Docker Compose Configuration
+# ============================================================
+# Start: docker compose up --build
+# Stop:  docker compose down
+# Reset: docker compose down -v && docker compose up --build
+# ============================================================
+
+services:
+  # -----------------------------------------------------------
+  # MongoDB Database
+  # -----------------------------------------------------------
+  mongodb:
+    image: mongo:7
+    container_name: civic-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - civic-mongo-data:/data/db
+    environment:
+      - MONGO_INITDB_DATABASE=civic
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - civic-network
+
+  # -----------------------------------------------------------
+  # Database Seed Service (one-shot)
+  # -----------------------------------------------------------
+  seed:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: civic-seed
+    command: ["node", "seed.js"]
+    environment:
+      - MONGODB_URI=mongodb://mongodb:27017/civic
+      - NODE_ENV=production
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    restart: "no"
+    networks:
+      - civic-network
+
+  # -----------------------------------------------------------
+  # Backend API Server
+  # -----------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: civic-backend
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - NODE_ENV=production
+      - MONGODB_URI=mongodb://mongodb:27017/civic
+      - JWT_SECRET=${JWT_SECRET:-civic-voice-hackathon-secret-2024}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-7d}
+      - FRONTEND_URL=http://localhost
+      - CLOUDINARY_CLOUD_NAME=${CLOUDINARY_CLOUD_NAME:-}
+      - CLOUDINARY_API_KEY=${CLOUDINARY_API_KEY:-}
+      - CLOUDINARY_API_SECRET=${CLOUDINARY_API_SECRET:-}
+      - WHISPER_API_URL=${WHISPER_API_URL:-}
+      - WHISPER_API_KEY=${WHISPER_API_KEY:-}
+      - AI_PROVIDER=${AI_PROVIDER:-gemini}
+      - AI_API_KEY=${AI_API_KEY:-}
+      - MAPBOX_TOKEN=${VITE_MAPBOX_TOKEN:-}
+      - AGGREGATION_RADIUS_METERS=${AGGREGATION_RADIUS_METERS:-200}
+      - SIMILARITY_THRESHOLD=${SIMILARITY_THRESHOLD:-0.6}
+    volumes:
+      - civic-uploads:/app/uploads
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:5000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - civic-network
+
+  # -----------------------------------------------------------
+  # Frontend (Nginx + React SPA)
+  # -----------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - VITE_MAPBOX_TOKEN=${VITE_MAPBOX_TOKEN:-}
+    container_name: civic-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - civic-network
+
+# -----------------------------------------------------------
+# Volumes
+# -----------------------------------------------------------
+volumes:
+  civic-mongo-data:
+    name: civic-mongo-data
+  civic-uploads:
+    name: civic-uploads
+
+# -----------------------------------------------------------
+# Networks
+# -----------------------------------------------------------
+networks:
+  civic-network:
+    driver: bridge
+    name: civic-network
