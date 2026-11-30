@@ -44,8 +44,14 @@ export default function ReportIssue() {
   const geo = useGeolocation()
 
   const [description, setDescription] = useState('')
-  const [language, setLanguage] = useState('en')
+  const [language, setLanguage] = useState(user?.preferredLanguage || 'en')
   const [category, setCategory] = useState('')
+
+  useEffect(() => {
+    if (user?.preferredLanguage) {
+      setLanguage(user.preferredLanguage)
+    }
+  }, [user?.preferredLanguage])
   const [severity, setSeverity] = useState('')
   const [latitude, setLatitude] = useState('')
   const [longitude, setLongitude] = useState('')

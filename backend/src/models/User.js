@@ -24,6 +24,11 @@ const userSchema = new mongoose.Schema({
     enum: ['citizen', 'admin'],
     default: 'citizen',
   },
+  preferredLanguage: {
+    type: String,
+    enum: ['en', 'hi', 'mr', 'ta', 'te', 'bn', 'kn', 'gu'],
+    default: 'en',
+  },
   createdAt: {
     type: Date,
     default: Date.now,

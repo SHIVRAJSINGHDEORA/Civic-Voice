@@ -5,10 +5,11 @@ const MAX_RETRIES = 5;
 const RETRY_DELAY_MS = 5000;
 
 async function connect(retries = MAX_RETRIES) {
+  let uri = config.MONGODB_URI;
   for (let attempt = 1; attempt <= retries; attempt++) {
     try {
       console.log(`[DB] Attempting MongoDB connection (attempt ${attempt}/${retries})...`);
-      await mongoose.connect(config.MONGODB_URI);
+      await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000, family: 4 });
       console.log('[DB] MongoDB connected successfully');
 
       // Create 2dsphere indexes
@@ -40,6 +41,11 @@ async function connect(retries = MAX_RETRIES) {
       return mongoose.connection;
     } catch (err) {
       console.error(`[DB] Connection attempt ${attempt} failed:`, err.message);
+      if (err.message.includes('ENOTFOUND mongodb') && uri.includes('mongodb://mongodb')) {
+        uri = uri.replace('mongodb://mongodb', 'mongodb://127.0.0.1');
+        console.log('[DB] Hostname "mongodb" not resolved (local mode); switching to 127.0.0.1...');
+        continue;
+      }
       if (attempt < retries) {
         console.log(`[DB] Retrying in ${RETRY_DELAY_MS / 1000} seconds...`);
         await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));

@@ -1,5 +1,13 @@
 const MasterIssue = require('../models/MasterIssue');
 const { calculatePriority } = require('../services/ranking.service');
+const { localizeIssue, localizeIssues } = require('../services/localization.service');
+
+/**
+ * Resolve preferred language from query param or authenticated user.
+ */
+function resolveLanguage(req) {
+  return req.query.lang || req.user?.preferredLanguage || 'en';
+}
 
 /**
  * GET /api/issues
@@ -20,10 +28,11 @@ async function getIssues(req, res) {
       filter.$or = [
         { title: { $regex: req.query.search, $options: 'i' } },
         { description: { $regex: req.query.search, $options: 'i' } },
+        { locationDescription: { $regex: req.query.search, $options: 'i' } },
       ];
     }
 
-    const [issues, total] = await Promise.all([
+    const [rawIssues, total] = await Promise.all([
       MasterIssue.find(filter)
         .sort({ priorityScore: -1 })
         .skip(skip)
@@ -31,8 +40,12 @@ async function getIssues(req, res) {
       MasterIssue.countDocuments(filter),
     ]);
 
+    const lang = resolveLanguage(req);
+    const issues = await localizeIssues(rawIssues, lang);
+
     res.json({
       issues,
+      language: lang,
       pagination: {
         page,
         limit,
@@ -52,18 +65,21 @@ async function getIssues(req, res) {
  */
 async function getIssueById(req, res) {
   try {
-    const issue = await MasterIssue.findById(req.params.id)
+    const rawIssue = await MasterIssue.findById(req.params.id)
       .populate({
         path: 'reports',
         populate: { path: 'userId', select: 'name' },
       })
       .populate('uniqueSupporters', 'name');
 
-    if (!issue) {
+    if (!rawIssue) {
       return res.status(404).json({ error: 'Issue not found.' });
     }
 
-    res.json({ issue });
+    const lang = resolveLanguage(req);
+    const issue = await localizeIssue(rawIssue, lang);
+
+    res.json({ issue, language: lang });
   } catch (err) {
     console.error('[Issue] GetIssueById error:', err.message);
     res.status(500).json({ error: 'Failed to fetch issue.' });
@@ -77,11 +93,11 @@ async function getIssueById(req, res) {
 async function getIssuesForMap(req, res) {
   try {
     const issues = await MasterIssue.find({ status: { $nin: ['closed'] } })
-      .select('title category severity location locationDescription priorityScore status images uniqueSupporters createdAt')
+      .select('title category severity location locationDescription priorityScore status images uniqueSupporters createdAt demoId translations')
       .lean();
 
     // Add computed fields for lean results
-    const mapIssues = issues.map((issue) => ({
+    const rawMapIssues = issues.map((issue) => ({
       _id: issue._id,
       title: issue.title,
       category: issue.category,
@@ -90,12 +106,20 @@ async function getIssuesForMap(req, res) {
       locationDescription: issue.locationDescription,
       priorityScore: issue.priorityScore,
       status: issue.status,
+      demoId: issue.demoId,
+      translations: issue.translations,
       supporterCount: issue.uniqueSupporters ? issue.uniqueSupporters.length : 0,
       imageCount: issue.images ? issue.images.length : 0,
       createdAt: issue.createdAt,
     }));
 
-    res.json({ issues: mapIssues });
+    const lang = resolveLanguage(req);
+    const localized = await localizeIssues(rawMapIssues, lang);
+
+    // Strip internal translation maps from map payload
+    const mapIssues = localized.map(({ translations, ...rest }) => rest);
+
+    res.json({ issues: mapIssues, language: lang });
   } catch (err) {
     console.error('[Issue] GetIssuesForMap error:', err.message);
     res.status(500).json({ error: 'Failed to fetch map issues.' });

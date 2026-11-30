@@ -14,6 +14,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog'
 import PriorityBadge from '@/components/PriorityBadge'
 import StatusBadge from '@/components/StatusBadge'
 import { useAuth } from '@/contexts/AuthContext'
+import { getCategoryLabel, getUIText } from '@/lib/i18n'
 import api from '@/lib/api'
 
 function formatDate(dateStr) {
@@ -45,10 +46,15 @@ export default function IssueDetail() {
   const [supporting, setSupporting] = useState(false)
   const [lightboxImage, setLightboxImage] = useState(null)
 
+  const preferredLang = user?.preferredLanguage || 'en'
+  const ui = getUIText(preferredLang)
+
   useEffect(() => {
     async function fetchIssue() {
       try {
-        const res = await api.get(`/issues/${id}`)
+        const res = await api.get(`/issues/${id}`, {
+          params: { lang: preferredLang },
+        })
         setIssue(res.data.issue || res.data)
       } catch (err) {
         setError(err.response?.data?.error || err.response?.data?.message || 'Failed to load issue.')
@@ -57,7 +63,7 @@ export default function IssueDetail() {
       }
     }
     fetchIssue()
-  }, [id])
+  }, [id, preferredLang])
 
   async function handleSupport() {
     if (!user) {
@@ -141,7 +147,9 @@ export default function IssueDetail() {
       <div className="mb-6">
         <h1 className="text-2xl md:text-3xl font-bold mb-3">{issue.title}</h1>
         <div className="flex flex-wrap items-center gap-2">
-          {issue.category && <Badge>{issue.category}</Badge>}
+          {issue.category && (
+            <Badge className="bg-navy text-sand">{getCategoryLabel(issue.category, preferredLang)}</Badge>
+          )}
           <StatusBadge status={issue.status} />
           <PriorityBadge score={issue.priorityScore} />
         </div>

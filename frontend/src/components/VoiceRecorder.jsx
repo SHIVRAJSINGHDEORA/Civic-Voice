@@ -78,7 +78,7 @@ export default function VoiceRecorder({ onTranscriptReady, language = 'en', onLa
   }
 
   return (
-    <div className="flex flex-col items-center gap-4 p-6 rounded-xl bg-gradient-to-b from-blue-50/70 to-white border border-blue-100">
+    <div className="flex flex-col items-center gap-4 p-6 rounded-xl bg-gradient-to-b from-sand-dark/60 to-white border border-sand-border">
       {/* Language Selector */}
       <div className="flex items-center gap-2 w-full max-w-xs">
         <Globe className="h-4 w-4 text-muted-foreground shrink-0" />
@@ -114,7 +114,7 @@ export default function VoiceRecorder({ onTranscriptReady, language = 'en', onLa
               ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
               : isRecording
                 ? 'bg-red-600 hover:bg-red-700 text-white scale-105 focus:ring-red-200'
-                : 'bg-blue-600 hover:bg-blue-700 hover:scale-105 text-white focus:ring-blue-200'
+                : 'bg-tangerine hover:bg-tangerine-hover hover:scale-105 text-white focus:ring-tangerine/30'
           }`}
           aria-label={isRecording ? 'Stop recording' : 'Start voice recording'}
         >

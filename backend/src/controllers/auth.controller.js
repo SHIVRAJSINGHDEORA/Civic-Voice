@@ -26,12 +26,28 @@ function setTokenCookie(res, token) {
   });
 }
 
+const SUPPORTED_LANGUAGES = ['en', 'hi', 'mr', 'ta', 'te', 'bn', 'kn', 'gu'];
+
+/**
+ * Format user object consistently for auth responses.
+ */
+function formatUser(user) {
+  return {
+    id: user._id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    preferredLanguage: user.preferredLanguage || 'en',
+    createdAt: user.createdAt,
+  };
+}
+
 /**
  * POST /api/auth/register
  */
 async function register(req, res) {
   try {
-    const { name, email, password, role } = req.body;
+    const { name, email, password, role, preferredLanguage } = req.body;
 
     // Check if user already exists
     const existing = await User.findOne({ email });
@@ -39,11 +55,14 @@ async function register(req, res) {
       return res.status(400).json({ error: 'Email already registered.' });
     }
 
+    const lang = SUPPORTED_LANGUAGES.includes(preferredLanguage) ? preferredLanguage : 'en';
+
     const user = new User({
       name,
       email,
       password,
       role: role === 'admin' ? 'admin' : 'citizen',
+      preferredLanguage: lang,
     });
     await user.save();
 
@@ -53,13 +72,7 @@ async function register(req, res) {
     res.status(201).json({
       message: 'Registration successful',
       token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        createdAt: user.createdAt,
-      },
+      user: formatUser(user),
     });
   } catch (err) {
     console.error('[Auth] Register error:', err.message);
@@ -90,13 +103,7 @@ async function login(req, res) {
     res.json({
       message: 'Login successful',
       token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        createdAt: user.createdAt,
-      },
+      user: formatUser(user),
     });
   } catch (err) {
     console.error('[Auth] Login error:', err.message);
@@ -110,13 +117,7 @@ async function login(req, res) {
 async function getMe(req, res) {
   try {
     res.json({
-      user: {
-        id: req.user._id,
-        name: req.user.name,
-        email: req.user.email,
-        role: req.user.role,
-        createdAt: req.user.createdAt,
-      },
+      user: formatUser(req.user),
     });
   } catch (err) {
     console.error('[Auth] GetMe error:', err.message);
@@ -124,4 +125,25 @@ async function getMe(req, res) {
   }
 }
 
-module.exports = { register, login, getMe };
+/**
+ * PATCH /api/auth/language
+ */
+async function updateLanguage(req, res) {
+  try {
+    const { preferredLanguage } = req.body;
+    if (!SUPPORTED_LANGUAGES.includes(preferredLanguage)) {
+      return res.status(400).json({ error: 'Unsupported language.' });
+    }
+    const updated = await User.findByIdAndUpdate(
+      req.user._id,
+      { preferredLanguage },
+      { new: true }
+    );
+    res.json({ user: formatUser(updated) });
+  } catch (err) {
+    console.error('[Auth] UpdateLanguage error:', err.message);
+    res.status(500).json({ error: 'Failed to update preferred language.' });
+  }
+}
+
+module.exports = { register, login, getMe, updateLanguage };

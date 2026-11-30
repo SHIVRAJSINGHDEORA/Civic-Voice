@@ -4,7 +4,7 @@ const { getIssues, getIssueById, getIssuesForMap, supportIssue } = require('../c
 const { authenticate, optionalAuth } = require('../middleware/auth');
 
 router.get('/', optionalAuth, getIssues);
-router.get('/map', getIssuesForMap);
+router.get('/map', optionalAuth, getIssuesForMap);
 router.get('/:id', optionalAuth, getIssueById);
 router.post('/:id/support', authenticate, supportIssue);
 

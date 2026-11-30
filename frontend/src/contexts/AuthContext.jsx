@@ -39,12 +39,23 @@ export function AuthProvider({ children }) {
     return data
   }, [])
 
-  const register = useCallback(async (name, email, password) => {
-    const { data } = await api.post('/auth/register', { name, email, password })
+  const register = useCallback(async (name, email, password, preferredLanguage = 'en') => {
+    const { data } = await api.post('/auth/register', {
+      name,
+      email,
+      password,
+      preferredLanguage,
+    })
     localStorage.setItem('civic-voice-token', data.token)
     setToken(data.token)
     setUser(data.user)
     return data
+  }, [])
+
+  const updatePreferredLanguage = useCallback(async (preferredLanguage) => {
+    const { data } = await api.patch('/auth/language', { preferredLanguage })
+    setUser(data.user)
+    return data.user
   }, [])
 
   const logout = useCallback(() => {
@@ -53,7 +64,15 @@ export function AuthProvider({ children }) {
     setUser(null)
   }, [])
 
-  const value = { user, token, loading, login, register, logout }
+  const value = {
+    user,
+    token,
+    loading,
+    login,
+    register,
+    logout,
+    updatePreferredLanguage,
+  }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import MapView from '@/components/MapView'
+import { useAuth } from '@/contexts/AuthContext'
 import api from '@/lib/api'
 
 const CATEGORIES = [
@@ -23,6 +24,8 @@ const CATEGORIES = [
 
 export default function MapPage() {
   const navigate = useNavigate()
+  const { user } = useAuth()
+  const preferredLang = user?.preferredLanguage || 'en'
   const [issues, setIssues] = useState([])
   const [loading, setLoading] = useState(true)
   const [category, setCategory] = useState('all')
@@ -32,7 +35,9 @@ export default function MapPage() {
   useEffect(() => {
     async function fetchMapIssues() {
       try {
-        const { data } = await api.get('/issues/map')
+        const { data } = await api.get('/issues/map', {
+          params: { lang: preferredLang },
+        })
         setIssues(data.issues || [])
       } catch (err) {
         console.error('Failed to fetch map issues:', err)
@@ -41,7 +46,7 @@ export default function MapPage() {
       }
     }
     fetchMapIssues()
-  }, [])
+  }, [preferredLang])
 
   const filteredIssues = useMemo(() => {
     return issues.filter((issue) => {

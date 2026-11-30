@@ -9,6 +9,21 @@ export default {
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        navy: {
+          DEFAULT: '#0F1E36',
+          light: '#1B3154',
+          dark: '#091324',
+        },
+        sand: {
+          DEFAULT: '#FAF6EE',
+          dark: '#EFE6D5',
+          border: '#E3D8C5',
+        },
+        tangerine: {
+          DEFAULT: '#F26419',
+          hover: '#D95314',
+          soft: '#FFF0E6',
+        },
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",

@@ -2,21 +2,10 @@ import { Link } from 'react-router-dom'
 import { MapPin, Users, Camera, Clock } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { useAuth } from '@/contexts/AuthContext'
+import { getCategoryLabel, getUIText } from '@/lib/i18n'
 import PriorityBadge from './PriorityBadge'
 import StatusBadge from './StatusBadge'
-
-const CATEGORY_LABELS = {
-  'road-infrastructure': 'Road Infrastructure',
-  'water-supply': 'Water Supply',
-  drainage: 'Drainage',
-  electricity: 'Electricity',
-  garbage: 'Garbage',
-  'public-safety': 'Public Safety',
-  'street-lighting': 'Street Lighting',
-  traffic: 'Traffic',
-  'public-property': 'Public Property',
-  other: 'Other',
-}
 
 function formatTimeAgo(dateStr) {
   if (!dateStr) return ''
@@ -29,34 +18,38 @@ function formatTimeAgo(dateStr) {
 }
 
 export default function IssueCard({ issue }) {
+  const { user } = useAuth()
+  const lang = user?.preferredLanguage || 'en'
+  const ui = getUIText(lang)
+
   const id = issue._id || issue.id
   const supporters = issue.supporterCount ?? issue.uniqueSupporters?.length ?? 0
   const photos = issue.imageCount ?? issue.images?.length ?? 0
-  const categoryLabel = CATEGORY_LABELS[issue.category] || issue.category || 'General'
+  const categoryLabel = getCategoryLabel(issue.category, lang)
 
   return (
     <Link to={`/issues/${id}`} className="block group">
-      <Card className="h-full transition-all hover:shadow-md hover:border-blue-300">
+      <Card className="h-full border-sand-border transition-all hover:shadow-md hover:border-tangerine/60">
         <CardContent className="p-4 flex flex-col justify-between h-full gap-3">
           <div>
             <div className="flex items-start justify-between gap-2 mb-2">
-              <Badge variant="secondary" className="text-xs">
+              <Badge variant="secondary" className="text-xs bg-sand-dark text-navy">
                 {categoryLabel}
               </Badge>
               <StatusBadge status={issue.status} />
             </div>
-            <h3 className="font-semibold text-base group-hover:text-blue-700 transition-colors line-clamp-2 mb-1.5">
+            <h3 className="font-semibold text-base text-navy group-hover:text-tangerine transition-colors line-clamp-2 mb-1.5">
               {issue.title}
             </h3>
             {issue.locationDescription && (
               <p className="text-xs text-muted-foreground flex items-center gap-1 mb-2 line-clamp-1">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-red-500" />
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-tangerine" />
                 {issue.locationDescription}
               </p>
             )}
           </div>
 
-          <div className="space-y-2 pt-2 border-t">
+          <div className="space-y-2 pt-2 border-t border-sand-border">
             <div className="flex items-center justify-between">
               <PriorityBadge score={issue.priorityScore} />
               {issue.createdAt && (
@@ -67,14 +60,14 @@ export default function IssueCard({ issue }) {
               )}
             </div>
             <div className="flex items-center gap-4 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1 font-medium text-foreground">
-                <Users className="h-3.5 w-3.5 text-blue-600" />
-                {supporters} supporters
+              <span className="flex items-center gap-1 font-medium text-navy">
+                <Users className="h-3.5 w-3.5 text-tangerine" />
+                {supporters} {ui.supporters}
               </span>
               {photos > 0 && (
                 <span className="flex items-center gap-1">
                   <Camera className="h-3.5 w-3.5" />
-                  {photos} photos
+                  {photos} {ui.photos}
                 </span>
               )}
             </div>

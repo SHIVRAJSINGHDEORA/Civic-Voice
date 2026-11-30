@@ -40,10 +40,10 @@ export default function Login() {
     <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-12">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-2 h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center">
-            <LogIn className="h-6 w-6 text-blue-600" />
+          <div className="mx-auto mb-2 h-12 w-12 rounded-full bg-tangerine-soft flex items-center justify-center">
+            <LogIn className="h-6 w-6 text-tangerine" />
           </div>
-          <CardTitle className="text-2xl">Welcome Back</CardTitle>
+          <CardTitle className="text-2xl text-navy">Welcome Back</CardTitle>
           <CardDescription>Sign in to your Civic Voice account</CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
@@ -79,18 +79,19 @@ export default function Login() {
             </div>
           </CardContent>
           <CardFooter className="flex flex-col gap-4">
-            <Button type="submit" className="w-full" disabled={loading}>
+            <Button type="submit" className="w-full rounded-full" disabled={loading}>
               {loading ? 'Signing in…' : 'Sign In'}
             </Button>
             <p className="text-sm text-muted-foreground text-center">
               Don't have an account?{' '}
-              <Link to="/register" className="text-blue-600 hover:underline font-medium">
+              <Link to="/register" className="text-tangerine hover:underline font-medium">
                 Sign up
               </Link>
             </p>
-            <div className="w-full rounded-md bg-muted/60 p-2.5 text-xs text-muted-foreground text-center">
-              Demo Citizen: <code>rahul@example.com</code> / <code>citizen123</code><br />
-              Demo Admin: <code>admin@civicvoice.in</code> / <code>admin123</code>
+            <div className="w-full rounded-xl bg-sand-dark/70 border border-sand-border p-2.5 text-xs text-navy/80 text-center space-y-0.5">
+              <div>Citizen (EN): <code>rahul@example.com</code> / <code>citizen123</code></div>
+              <div>Citizen (HI): <code>priya@example.com</code> / <code>citizen123</code></div>
+              <div>Admin: <code>admin@civicvoice.in</code> / <code>admin123</code></div>
             </div>
           </CardFooter>
         </form>

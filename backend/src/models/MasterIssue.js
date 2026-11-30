@@ -86,6 +86,18 @@ const masterIssueSchema = new mongoose.Schema({
   demoId: {
     type: String,
   },
+  translations: {
+    type: Map,
+    of: new mongoose.Schema(
+      {
+        title: String,
+        description: String,
+        locationDescription: String,
+      },
+      { _id: false }
+    ),
+    default: {},
+  },
   createdAt: {
     type: Date,
     default: Date.now,

@@ -4,24 +4,25 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
+    /* Navy, Sand & Tangerine Minimalist Theme */
+    --background: 40 44% 96%;          /* Warm Sand #FAF6EE */
+    --foreground: 217 57% 14%;         /* Deep Navy #0F1E36 */
+    --card: 40 60% 99%;                /* Soft Ivory Sand #FFFDF9 */
+    --card-foreground: 217 57% 14%;    /* Deep Navy #0F1E36 */
+    --primary: 21 89% 52%;             /* Vibrant Tangerine #F26419 */
+    --primary-foreground: 0 0% 100%;   /* White */
+    --secondary: 38 38% 90%;           /* Muted Sand #EFE6D5 */
+    --secondary-foreground: 217 57% 14%;
+    --muted: 38 35% 91%;               /* Sand Surface #F1E9DA */
+    --muted-foreground: 217 18% 42%;   /* Slate Navy */
+    --accent: 24 100% 94%;             /* Soft Tangerine Tint */
+    --accent-foreground: 217 57% 14%;
+    --destructive: 0 78% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 38 30% 84%;              /* Warm Sand Border #E3D8C5 */
+    --input: 38 30% 84%;
+    --ring: 21 89% 52%;                /* Tangerine focus ring */
+    --radius: 0.75rem;
   }
 }
 
@@ -30,6 +31,21 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
   }
+}
+
+/* Subtle custom scrollbar for Google Maps-style sidebar */
+.minimal-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.minimal-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.minimal-scroll::-webkit-scrollbar-thumb {
+  background: rgba(15, 30, 54, 0.18);
+  border-radius: 9999px;
+}
+.minimal-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(242, 100, 25, 0.45);
 }

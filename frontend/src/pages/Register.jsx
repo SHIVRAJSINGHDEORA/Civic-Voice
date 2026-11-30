@@ -1,17 +1,25 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { UserPlus } from 'lucide-react'
+import { UserPlus, Globe } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useAuth } from '@/contexts/AuthContext'
+import { SUPPORTED_LANGUAGES } from '@/lib/i18n'
 
 export default function Register() {
   const navigate = useNavigate()
   const { register } = useAuth()
-  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' })
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+    preferredLanguage: 'en',
+  })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
@@ -46,24 +54,30 @@ export default function Register() {
 
     setLoading(true)
     try {
-      await register(form.name, form.email, form.password)
+      await register(form.name, form.email, form.password, form.preferredLanguage)
       navigate('/')
     } catch (err) {
-      setError(err.response?.data?.errors?.[0]?.message || err.response?.data?.error || err.response?.data?.message || err.message || 'Registration failed. Please try again.')
+      setError(
+        err.response?.data?.errors?.[0]?.message ||
+          err.response?.data?.error ||
+          err.response?.data?.message ||
+          err.message ||
+          'Registration failed. Please try again.'
+      )
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-12">
-      <Card className="w-full max-w-md">
+    <div className="min-h-[calc(100vh-5rem)] flex items-center justify-center px-4 py-8">
+      <Card className="w-full max-w-md border-sand-border shadow-lg">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-2 h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center">
-            <UserPlus className="h-6 w-6 text-blue-600" />
+          <div className="mx-auto mb-2 h-12 w-12 rounded-full bg-tangerine-soft flex items-center justify-center">
+            <UserPlus className="h-6 w-6 text-tangerine" />
           </div>
-          <CardTitle className="text-2xl">Create Account</CardTitle>
-          <CardDescription>Join Civic Voice and make your community heard</CardDescription>
+          <CardTitle className="text-2xl text-navy">Create Account</CardTitle>
+          <CardDescription>Join Civic Voice in your preferred language</CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-4">
@@ -96,6 +110,29 @@ export default function Register() {
               />
             </div>
             <div className="space-y-2">
+              <Label className="flex items-center gap-1.5">
+                <Globe className="h-3.5 w-3.5 text-tangerine" />
+                Preferred Language (for viewing & reporting issues)
+              </Label>
+              <Select
+                value={form.preferredLanguage}
+                onValueChange={(val) =>
+                  setForm((prev) => ({ ...prev, preferredLanguage: val }))
+                }
+              >
+                <SelectTrigger className="bg-white">
+                  <SelectValue placeholder="Choose your language" />
+                </SelectTrigger>
+                <SelectContent>
+                  {SUPPORTED_LANGUAGES.map((lang) => (
+                    <SelectItem key={lang.short} value={lang.short}>
+                      {lang.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
               <Input
                 id="password"
@@ -121,12 +158,12 @@ export default function Register() {
             </div>
           </CardContent>
           <CardFooter className="flex flex-col gap-4">
-            <Button type="submit" className="w-full" disabled={loading}>
+            <Button type="submit" className="w-full rounded-full" disabled={loading}>
               {loading ? 'Creating account…' : 'Create Account'}
             </Button>
             <p className="text-sm text-muted-foreground text-center">
               Already have an account?{' '}
-              <Link to="/login" className="text-blue-600 hover:underline font-medium">
+              <Link to="/login" className="text-tangerine hover:underline font-medium">
                 Sign in
               </Link>
             </p>

@@ -10,9 +10,13 @@ import { Skeleton } from '@/components/ui/skeleton'
 import StatsCard from '@/components/StatsCard'
 import PriorityBadge from '@/components/PriorityBadge'
 import StatusBadge from '@/components/StatusBadge'
+import LocalityTrendChart from '@/components/LocalityTrendChart'
+import { useAuth } from '@/contexts/AuthContext'
 import api from '@/lib/api'
 
 export default function Dashboard() {
+  const { user } = useAuth()
+  const preferredLang = user?.preferredLanguage || 'en'
   const [stats, setStats] = useState(null)
   const [topIssues, setTopIssues] = useState([])
   const [categories, setCategories] = useState([])
@@ -24,7 +28,7 @@ export default function Dashboard() {
       try {
         const [statsRes, topRes, catRes, actRes] = await Promise.all([
           api.get('/dashboard/stats'),
-          api.get('/dashboard/top-issues'),
+          api.get('/dashboard/top-issues', { params: { lang: preferredLang } }),
           api.get('/dashboard/categories'),
           api.get('/dashboard/recent'),
         ])
@@ -39,7 +43,7 @@ export default function Dashboard() {
       }
     }
     loadDashboard()
-  }, [])
+  }, [preferredLang])
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
@@ -67,14 +71,28 @@ export default function Dashboard() {
       )}
 
       <Tabs defaultValue="overview" className="space-y-6">
-        <TabsList>
+        <TabsList className="bg-sand-dark border border-sand-border">
           <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="trends">Locality 5Y Trends</TabsTrigger>
           <TabsTrigger value="top-issues">Top Priority Issues</TabsTrigger>
           <TabsTrigger value="categories">Categories</TabsTrigger>
           <TabsTrigger value="activity">Recent Activity</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="overview" className="grid gap-6 md:grid-cols-2">
+        <TabsContent value="overview" className="space-y-6">
+          <Card className="border-sand-border">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-lg text-navy">
+                <TrendingUp className="h-5 w-5 text-tangerine" />
+                5+ Year Locality Problem & Resolution Trends (1–3 Month Intervals)
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <LocalityTrendChart />
+            </CardContent>
+          </Card>
+
+          <div className="grid gap-6 md:grid-cols-2">
           {/* Top Issues Card */}
           <Card>
             <CardHeader>
@@ -134,6 +152,20 @@ export default function Dashboard() {
               {!loading && categories.length === 0 && (
                 <p className="text-sm text-muted-foreground text-center py-4">No category data yet.</p>
               )}
+            </CardContent>
+          </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="trends">
+          <Card className="border-sand-border">
+            <CardHeader>
+              <CardTitle className="text-navy">
+                Per-Locality Reported vs Resolved Problems (2021–2026)
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <LocalityTrendChart />
             </CardContent>
           </Card>
         </TabsContent>

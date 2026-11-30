@@ -29,6 +29,10 @@ const validateRegister = [
   body('password')
     .isLength({ min: 6 })
     .withMessage('Password must be at least 6 characters'),
+  body('preferredLanguage')
+    .optional()
+    .isIn(['en', 'hi', 'mr', 'ta', 'te', 'bn', 'kn', 'gu'])
+    .withMessage('Invalid preferred language'),
 ];
 
 const validateLogin = [

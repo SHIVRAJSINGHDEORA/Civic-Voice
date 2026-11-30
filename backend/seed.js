@@ -12,24 +12,28 @@ const DEMO_USERS = [
     email: 'admin@civicvoice.in',
     password: 'admin123',
     role: 'admin',
+    preferredLanguage: 'en',
   },
   {
     name: 'Rahul Sharma',
     email: 'rahul@example.com',
     password: 'citizen123',
     role: 'citizen',
+    preferredLanguage: 'en',
   },
   {
     name: 'Priya Patel',
     email: 'priya@example.com',
     password: 'citizen123',
     role: 'citizen',
+    preferredLanguage: 'hi',
   },
   {
     name: 'Amit Kumar',
     email: 'amit@example.com',
     password: 'citizen123',
     role: 'citizen',
+    preferredLanguage: 'en',
   },
 ];
 
@@ -300,6 +304,9 @@ async function seed() {
         user = new User(userData);
         await user.save();
         console.log(`[Seed] Created user: ${user.email} (${user.role})`);
+      } else if (userData.preferredLanguage && user.preferredLanguage !== userData.preferredLanguage) {
+        user.preferredLanguage = userData.preferredLanguage;
+        await user.save();
       }
       userMap[userData.email] = user;
     }
