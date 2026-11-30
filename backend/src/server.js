@@ -25,9 +25,10 @@ if (!fs.existsSync(uploadsDir)) {
 // Security & middleware
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(morgan('dev'));
+const frontendOrigin = (config.FRONTEND_URL || '').trim().replace(/\/+$/, '');
 app.use(
   cors({
-    origin: [config.FRONTEND_URL, 'http://localhost', 'http://localhost:3000', 'http://localhost:5173'],
+    origin: [frontendOrigin, 'http://localhost', 'http://localhost:3000', 'http://localhost:5173'].filter(Boolean),
     credentials: true,
   })
 );
